@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="税小算：按现行个人所得税政策估算工资薪金个税、年终奖税负及年度汇算结果。" />
+  <meta name="theme-color" content="#0b6b4f" />
+  <title>税小算 · 个人所得税估算</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <button class="brand" type="button" data-view="income" aria-label="返回个税估算">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 2.5 28 9v14L16 29.5 4 23V9l12-6.5Z" fill="currentColor" />
+            <path d="m10 16.4 4.1 4.1L22.5 12" stroke="white" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span>税小算</span>
+      </button>
+
+      <nav class="main-nav" aria-label="主要栏目">
+        <button class="nav-link is-active" type="button" data-view="income">个税估算</button>
+        <button class="nav-link" type="button" data-view="bonus">年终奖估算</button>
+        <button class="nav-link" type="button" data-view="settlement">年度汇算</button>
+      </nav>
+
+      <button class="history-btn" id="historyBtn" type="button">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="2.5" y="3.5" width="15" height="13" rx="2" stroke="currentColor" stroke-width="1.5" />
+          <path d="M6 8h8M6 11.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        计算记录
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 个税估算 -->
+    <section class="view" id="incomeView" data-view-panel="income">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">2026 · 政策法规口径</p>
+          <h1>个人所得税估算</h1>
+          <p class="subtitle">工资薪金 · 累计预扣预缴</p>
+        </div>
+        <div class="policy-pill"><span class="status-dot"></span>现行税率 · 仅供参考</div>
+      </div>
+
+      <div class="calculator-grid">
+        <aside class="panel input-panel">
+          <div class="segmented" role="tablist" aria-label="估算周期">
+            <button class="segment is-active" type="button" role="tab" aria-selected="true" data-mode="month">月度估算</button>
+            <button class="segment" type="button" role="tab" aria-selected="false" data-mode="year">年度估算</button>
+          </div>
+
+          <form id="incomeForm" novalidate>
+            <div class="form-section-title">
+              <h2>收入与扣除</h2>
+              <span id="periodHint">按月输入</span>
+            </div>
+
+            <div id="monthlyFields" class="field-list">
+              <div class="field">
+                <label for="grossMonthly">税前月薪 <span class="info" title="税前应发工资，未扣除五险一金和个税">i</span></label>
+                <div class="money-input"><span>¥</span><input id="grossMonthly" name="grossMonthly" type="number" min="0" step="100" value="20000" /></div>
+              </div>
+              <div class="field">
+                <label for="salaryMonth">所属月份</label>
+                <div class="select-wrap">
+                  <select id="salaryMonth" name="salaryMonth">
+                    <option value="1">1月</option><option value="2">2月</option><option value="3">3月</option>
+                    <option value="4">4月</option><option value="5">5月</option><option value="6">6月</option>
+                    <option value="7">7月</option><option value="8">8月</option><option value="9">9月</option>
+                    <option value="10">10月</option><option value="11">11月</option><option value="12" selected>12月</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div id="yearFields" class="field-list" hidden>
+              <div class="field">
+                <label for="grossAnnual">年度税前收入 <span class="info" title="全年工资薪金收入合计">i</span></label>
+                <div class="money-input"><span>¥</span><input id="grossAnnual" name="grossAnnual" type="number" min="0" step="1000" value="240000" /></div>
+              </div>
+              <div class="field">
+                <label for="taxYear">纳税年度</label>
+                <div class="select-wrap">
+                  <select id="taxYear" name="taxYear"><option value="2026" selected>2026年</option></select>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-list">
+              <div class="field">
+                <label for="socialInput"><span id="socialLabel">五险一金</span> <span class="info" title="个人承担的基本养老、基本医疗、失业保险及住房公积金合计">i</span></label>
+                <div class="money-input"><span>¥</span><input id="socialInput" name="socialInput" type="number" min="0" step="100" value="2500" /></div>
+              </div>
+              <div class="field">
+                <label for="specialInput"><span id="specialLabel">专项附加扣除</span> <span class="info" title="子女教育、住房贷款利息或租金、赡养老人等扣除额">i</span></label>
+                <div class="money-input"><span>¥</span><input id="specialInput" name="specialInput" type="number" min="0" step="100" value="1500" /></div>
+              </div>
+              <div class="field">
+                <label for="otherInput"><span id="otherLabel">其他扣除</span> <span class="info" title="依法确定的其他扣除，如企业年金、商业健康保险等">i</span></label>
+                <div class="money-input"><span>¥</span><input id="otherInput" name="otherInput" type="number" min="0" step="100" value="0" /></div>
+              </div>
+            </div>
+
+            <button class="detail-toggle" id="detailToggle" type="button" aria-expanded="false" aria-controls="detailPanel">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              设置扣除明细（可选）
+            </button>
+
+            <div class="detail-panel" id="detailPanel" hidden>
+              <p class="detail-intro">按现行标准自动计算月度专项附加扣除，大病医疗与职业资格证书在年度汇算时扣除。</p>
+              <div class="detail-grid">
+                <label>子女教育（人数）
+                  <select id="childCount"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+                </label>
+                <label>扣除比例
+                  <select id="childShare"><option value="0.5">双方各 50%</option><option value="1">本人 100%</option></select>
+                </label>
+                <label>3岁以下婴幼儿（人数）
+                  <select id="infantCount"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+                </label>
+                <label>扣除比例
+                  <select id="infantShare"><option value="0.5">双方各 50%</option><option value="1">本人 100%</option></select>
+                </label>
+                <label>继续教育
+                  <select id="educationType"><option value="none" selected>无</option><option value="academic">学历（学位）400元/月</option><option value="certificate">职业资格3600元/年</option></select>
+                </label>
+                <label>住房支出
+                  <select id="housingType"><option value="none" selected>无</option><option value="loan">首套房贷 1000元/月</option><option value="rent1500">租金 1500元/月</option><option value="rent1100">租金 1100元/月</option><option value="rent800">租金 800元/月</option></select>
+                </label>
+                <label>赡养老人
+                  <select id="elderlyType"><option value="none" selected>无</option><option value="only">独生子女 3000元/月</option><option value="shared">非独生子女分摊</option></select>
+                </label>
+                <label>本人分摊额（≤1500）
+                  <input id="elderlyAmount" type="number" min="0" max="1500" step="100" value="0" />
+                </label>
+                <label class="wide">大病医疗自付额（年度）
+                  <input id="medicalAnnual" type="number" min="0" step="1000" value="0" placeholder="超过 15,000 元的部分可扣除，上限 80,000 元" />
+                </label>
+              </div>
+              <div class="detail-footer">
+                <span>预计月度扣除：<strong id="detailMonthly">¥0.00</strong><br /><small>年度合计：<span id="detailAnnual">¥0.00</span></small></span>
+                <button class="ghost-btn" id="applyDetail" type="button">应用到估算</button>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="primary-btn" type="submit">开始估算</button>
+              <button class="secondary-btn" id="resetBtn" type="button">重置</button>
+            </div>
+          </form>
+        </aside>
+
+        <div class="result-column">
+          <section class="panel result-panel">
+            <div class="panel-head">
+              <div>
+                <h2>估算结果</h2>
+                <span class="muted">仅供参考</span>
+              </div>
+              <button class="soft-btn" id="exampleBtn" type="button">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v2m0 8v2M2 8h2m8 0h2M3.8 3.8l1.4 1.4m5.6 5.6 1.4 1.4M12.2 3.8l-1.4 1.4m-5.6 5.6-1.4 1.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.4" /></svg>
+                示例估算
+              </button>
+            </div>
+
+            <div class="hero-result">
+              <p id="heroLabel">12月预计到手收入</p>
+              <strong id="heroAmount">¥0.00</strong>
+              <span id="heroSub">已扣除五险一金及个人所得税</span>
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat"><span id="taxStatLabel">本月预估个税</span><strong id="taxStat">¥0.00</strong></div>
+              <div class="stat"><span id="socialStatLabel">五险一金</span><strong id="socialStat">¥0.00</strong></div>
+              <div class="stat"><span id="grossStatLabel">税前收入</span><strong id="grossStat">¥0.00</strong></div>
+            </div>
+
+            <div class="distribution">
+              <div class="section-label">收入分布 <span>（占税前收入）</span></div>
+              <div class="stacked-bar" id="distributionBar" role="img" aria-label="收入分布">
+                <span class="bar-net" id="barNet"></span><span class="bar-social" id="barSocial"></span><span class="bar-tax" id="barTax"></span>
+              </div>
+              <div class="distribution-legend" id="distributionLegend"></div>
+            </div>
+          </section>
+
+          <section class="panel chart-panel">
+            <div class="panel-head chart-head">
+              <div>
+                <h2>年度收入与税负趋势</h2>
+                <span class="muted" id="chartHint">假设全年收入与扣除稳定</span>
+              </div>
+              <div class="rate-note">左轴：金额（元） / 右轴：税负率</div>
+            </div>
+            <div class="chart-scroll"><svg id="trendChart" viewBox="0 0 720 260" role="img" aria-label="全年收入与税负趋势图"></svg></div>
+            <div class="chart-legend">
+              <span><i class="legend-gross"></i>税前收入</span>
+              <span><i class="legend-net"></i>到手收入</span>
+              <span><i class="legend-rate"></i>税负率</span>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel detail-table-panel">
+          <div class="panel-head">
+            <div><h2>税务明细</h2><span class="muted">按累计预扣预缴口径展示</span></div>
+            <div class="table-badge" id="tableBadge">12月</div>
+          </div>
+          <div class="table-wrap">
+            <table class="detail-table">
+              <thead><tr><th>项目</th><th>金额（元）</th><th>计算说明</th></tr></thead>
+              <tbody id="detailTableBody"></tbody>
+            </table>
+          </div>
+          <p class="disclaimer"><span>i</span>估算结果仅供参考，实际税额以税务机关及单位扣缴申报结果为准。</p>
+        </section>
+      </div>
+    </section>
+
+    <!-- 年终奖估算 -->
+    <section class="view" id="bonusView" data-view-panel="bonus" hidden>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">全年一次性奖金 · 政策有效至 2027.12.31</p>
+          <h1>年终奖估算</h1>
+          <p class="subtitle">比较单独计税与并入综合所得</p>
+        </div>
+        <div class="policy-pill"><span class="status-dot"></span>一个纳税年度仅可使用一次</div>
+      </div>
+
+      <div class="two-column-grid">
+        <aside class="panel input-panel">
+          <form id="bonusForm" novalidate>
+            <div class="form-section-title"><h2>收入与扣除</h2><span>按年度填写</span></div>
+            <div class="field-list">
+              <div class="field"><label for="bonusSalary">年度工资薪金收入</label><div class="money-input"><span>¥</span><input id="bonusSalary" type="number" min="0" step="1000" value="240000" /></div></div>
+              <div class="field"><label for="bonusAmount">全年一次性奖金</label><div class="money-input"><span>¥</span><input id="bonusAmount" type="number" min="0" step="1000" value="30000" /></div></div>
+              <div class="field"><label for="bonusSocial">五险一金（年度合计）</label><div class="money-input"><span>¥</span><input id="bonusSocial" type="number" min="0" step="100" value="30000" /></div></div>
+              <div class="field"><label for="bonusSpecial">专项附加扣除（年度合计）</label><div class="money-input"><span>¥</span><input id="bonusSpecial" type="number" min="0" step="100" value="18000" /></div></div>
+              <div class="field"><label for="bonusOther">其他扣除（年度合计）</label><div class="money-input"><span>¥</span><input id="bonusOther" type="number" min="0" step="100" value="0" /></div></div>
+            </div>
+            <div class="form-actions"><button class="primary-btn" type="submit">比较计税方式</button><button class="secondary-btn" id="bonusReset" type="button">重置</button></div>
+          </form>
+        </aside>
+
+        <div class="result-column">
+          <section class="panel recommendation-panel">
+            <p class="eyebrow">估算结论</p>
+            <h2 id="bonusRecommendation">—</h2>
+            <p id="bonusSavings">填写信息后查看两种计税方式的差额。</p>
+            <div class="mini-stats">
+              <div><span>奖金金额</span><strong id="bonusAmountStat">¥0.00</strong></div>
+              <div><span>奖金 / 12</span><strong id="bonusMonthlyStat">¥0.00</strong></div>
+              <div><span>推荐多到手</span><strong id="bonusBestStat">¥0.00</strong></div>
+            </div>
+          </section>
+          <div class="compare-grid">
+            <article class="panel compare-card">
+              <div class="compare-head"><span class="tag">方式 A</span><h3>单独计税</h3></div>
+              <p class="compare-label">总税额</p><strong class="compare-total" id="bonusSeparateTax">¥0.00</strong>
+              <ul class="compare-list"><li>工资薪金个税 <b id="bonusSeparateSalaryTax">¥0.00</b></li><li>奖金个税 <b id="bonusSeparateBonusTax">¥0.00</b></li><li>奖金适用税率 <b id="bonusSeparateRate">—</b></li><li>全年到手 <b id="bonusSeparateNet">¥0.00</b></li></ul>
+            </article>
+            <article class="panel compare-card is-recommended" id="bonusCombinedCard">
+              <div class="compare-head"><span class="tag">方式 B</span><h3>并入综合所得</h3></div>
+              <p class="compare-label">总税额</p><strong class="compare-total" id="bonusCombinedTax">¥0.00</strong>
+              <ul class="compare-list"><li>合并应纳税所得额 <b id="bonusCombinedTaxable">¥0.00</b></li><li>适用税率 <b id="bonusCombinedRate">—</b></li><li>全年到手 <b id="bonusCombinedNet">¥0.00</b></li><li class="compare-note">汇算时可重新选择</li></ul>
+            </article>
+          </div>
+          <section class="panel simple-note">
+            <strong>注意：</strong>半年奖、季度奖、加班奖、先进奖等不属于全年一次性奖金，应与当月工资薪金合并计税。实际适用以单位申报及税务机关规定为准。
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- 年度汇算 -->
+    <section class="view" id="settlementView" data-view-panel="settlement" hidden>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">综合所得 · 多退少补</p>
+          <h1>年度汇算估算</h1>
+          <p class="subtitle">核对年度应纳税额与已预缴税额</p>
+        </div>
+        <div class="policy-pill"><span class="status-dot"></span>汇算期：次年 3月1日—6月30日</div>
+      </div>
+
+      <div class="two-column-grid">
+        <aside class="panel input-panel">
+          <form id="settlementForm" novalidate>
+            <div class="form-section-title"><h2>年度数据</h2><span>请以实际记录为准</span></div>
+            <div class="field-list">
+              <div class="field"><label for="settleIncome">综合所得收入合计</label><div class="money-input"><span>¥</span><input id="settleIncome" type="number" min="0" step="1000" value="240000" /></div></div>
+              <div class="field"><label for="settleSocial">五险一金（年度合计）</label><div class="money-input"><span>¥</span><input id="settleSocial" type="number" min="0" step="100" value="30000" /></div></div>
+              <div class="field"><label for="settleSpecial">专项附加扣除（年度合计）</label><div class="money-input"><span>¥</span><input id="settleSpecial" type="number" min="0" step="100" value="18000" /></div></div>
+              <div class="field"><label for="settleOther">其他扣除（年度合计）</label><div class="money-input"><span>¥</span><input id="settleOther" type="number" min="0" step="100" value="0" /></div></div>
+              <div class="field"><label for="settlePaid">全年已预缴税额</label><div class="money-input"><span>¥</span><input id="settlePaid" type="number" min="0" step="100" value="12000" /></div></div>
+            </div>
+            <div class="form-actions"><button class="primary-btn" type="submit">开始估算</button><button class="secondary-btn" id="settleReset" type="button">重置</button></div>
+          </form>
+        </aside>
+
+        <div class="result-column">
+          <section class="panel settlement-hero">
+            <p id="settleResultLabel">预计汇算结果</p>
+            <strong id="settleResultAmount">—</strong>
+            <span id="settleResultTip">填写年度数据后查看应退或应补税额。</span>
+          </section>
+          <section class="panel detail-table-panel">
+            <div class="panel-head"><div><h2>汇算明细</h2><span class="muted">居民个人综合所得年度税率表</span></div><div class="table-badge" id="settleRateBadge">—</div></div>
+            <div class="table-wrap"><table class="detail-table"><thead><tr><th>项目</th><th>金额（元）</th><th>计算说明</th></tr></thead><tbody id="settleTableBody"></tbody></table></div>
+            <p class="disclaimer"><span>i</span>2024—2027 年，年度综合所得收入不超过 12 万元且需补税，或补税金额不超过 400 元的，符合条件时可免于办理汇算；存在单位未依法预扣预缴等情形除外。</p>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>税小算 · 估算工具，不构成税务或投资建议</div>
+    <div class="footer-links">
+      <a href="https://fgk.chinatax.gov.cn/zcfgk/c100012/c5194838/content.html" target="_blank" rel="noreferrer">累计预扣法</a>
+      <a href="https://fgk.chinatax.gov.cn/zcfgk/c102440/c5213594/content.html" target="_blank" rel="noreferrer">专项附加扣除标准</a>
+      <a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5211524/content.html" target="_blank" rel="noreferrer">年终奖政策</a>
+    </div>
+  </footer>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="history-drawer" id="historyDrawer" aria-hidden="true" aria-label="计算记录">
+    <div class="drawer-head"><div><p class="eyebrow">本地保存</p><h2>计算记录</h2></div><button class="icon-btn" id="closeDrawer" type="button" aria-label="关闭">×</button></div>
+    <div class="history-list" id="historyList"></div>
+    <div class="drawer-foot"><button class="ghost-btn" id="clearHistory" type="button">清空记录</button><span>仅保存在当前浏览器</span></div>
+  </aside>
+
+  <noscript>此工具需要启用 JavaScript 才能运行。</noscript>
+  <script src="tax.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
